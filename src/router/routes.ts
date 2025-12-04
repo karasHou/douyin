@@ -100,6 +100,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/me/collect/VideoCollect.vue')
   },
   { path: '/me/my-music', component: () => import('@/pages/me/MyMusic.vue') },
+  { path: '/me/wallet', component: () => import('@/pages/wallet/index.vue') },
 
   // {path: '/message', component: Message},
   { path: '/message', component: () => import('@/pages/message/Message.vue') },
