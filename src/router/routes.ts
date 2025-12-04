@@ -233,6 +233,12 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/home/search',
     component: () => import('@/pages/home/SearchPage.vue')
+  },
+
+  // 天气预报页面
+  {
+    path: '/weather',
+    component: () => import('@/pages/weather/index.vue')
   }
 ]
 
