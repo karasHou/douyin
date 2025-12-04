@@ -3,7 +3,10 @@
     <SlideHorizontal name="first" v-model:index="state.baseIndex">
       <SlideItem class="sidebar">
         <div class="header">
-          <div class="left">下午好</div>
+          <div class="left" @click="nav('/weather')">
+            <div class="weather-temp">{{ weatherTemp }}°C</div>
+            <div class="weather-city">{{ weatherCity }}</div>
+          </div>
           <div class="right" @click="nav('/home/live')">
             <Icon icon="iconamoon:scanner" />
             <span>扫一扫</span>
@@ -239,11 +242,29 @@ import { _no } from '@/utils'
 import LongVideo from '@/pages/home/slide/LongVideo.vue'
 import { useBaseStore } from '@/store/pinia'
 import BaseMask from '@/components/BaseMask.vue'
+import { fetchWeatherByCity } from '../../api/weather'
 
 const nav = useNav()
 const baseStore = useBaseStore()
 const uploader = ref()
 const isMobile = ref(/Mobi|Android|iPhone/i.test(navigator.userAgent))
+
+// 天气相关状态
+const weatherTemp = ref(22)
+const weatherCity = ref('北京')
+
+// 获取天气数据
+const fetchWeatherData = async () => {
+  try {
+    const response = await fetchWeatherByCity()
+    if (response.success) {
+      weatherTemp.value = response.data.current.temp
+      weatherCity.value = response.data.city.name
+    }
+  } catch (error) {
+    console.error('获取天气数据失败:', error)
+  }
+}
 
 const state = reactive({
   active: true,
@@ -295,6 +316,9 @@ function setCurrentItem(item) {
 }
 
 onMounted(() => {
+  // 获取天气数据
+  fetchWeatherData()
+
   bus.on(EVENT_KEY.ENTER_FULLSCREEN, () => {
     if (!state.active) return
     state.fullScreen = true
@@ -377,6 +401,33 @@ function dislike() {
       color: white;
       justify-content: space-between;
       align-items: center;
+
+      .left {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        cursor: pointer;
+        padding: 8rem 15rem;
+        border-radius: 20rem;
+        transition: background-color 0.3s ease;
+
+        &:hover {
+          background: rgb(36, 36, 36);
+        }
+
+        .weather-temp {
+          font-size: 18rem;
+          font-weight: 500;
+          line-height: 1.2;
+        }
+
+        .weather-city {
+          font-size: 12rem;
+          color: rgba(255, 255, 255, 0.7);
+          margin-top: 2rem;
+          line-height: 1;
+        }
+      }
 
       .right {
         border-radius: 20rem;
