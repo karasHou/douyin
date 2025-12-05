@@ -374,5 +374,178 @@ export async function startMock() {
     ]
   })
 
+  // 模拟订单数据
+  let mockOrders = []
+
+  // 生成mock订单数据
+  async function generateMockOrders() {
+    const r2 = await _fetch(BASE_URL + '/data/goods.md')
+    const goods = await r2.json()
+
+    if (goods.length === 0) return
+
+    // 订单状态
+    const orderStatuses = [
+      'pending_payment',
+      'pending_shipment',
+      'pending_receipt',
+      'completed',
+      'cancelled'
+    ]
+
+    // 生成10个订单
+    for (let i = 0; i < 10; i++) {
+      // 随机选择1-3个商品
+      const selectedGoods = []
+      const numItems = random(1, 3)
+
+      for (let j = 0; j < numItems; j++) {
+        const randomGood = goods[random(0, goods.length - 1)]
+        selectedGoods.push({
+          id: `item_${i}_${j}`,
+          name: randomGood.name,
+          cover: randomGood.cover,
+          price: randomGood.price,
+          real_price: randomGood.real_price,
+          quantity: random(1, 2) // 随机1-2个数量
+        })
+      }
+
+      // 计算订单总额
+      const totalAmount = selectedGoods.reduce((sum, item) => {
+        return sum + (item.real_price || item.price) * item.quantity
+      }, 0)
+
+      // 生成随机时间（最近30天内）
+      const daysAgo = random(0, 30)
+      const orderDate = new Date()
+      orderDate.setDate(orderDate.getDate() - daysAgo)
+      orderDate.setHours(random(0, 23), random(0, 59), random(0, 59))
+
+      // 创建订单
+      const order = {
+        orderId: `DO${Date.now()}${String(i).padStart(3, '0')}`,
+        status: orderStatuses[random(0, orderStatuses.length - 1)],
+        createTime: orderDate.toLocaleString('zh-CN'),
+        items: selectedGoods,
+        totalAmount: parseFloat(totalAmount.toFixed(2)),
+        totalItems: selectedGoods.reduce((sum, item) => sum + item.quantity, 0)
+      }
+
+      mockOrders.push(order)
+    }
+  }
+
+  // 获取订单列表
+  mock.onGet(/order\/list/).reply(async (config) => {
+    const { status = 'all', pageNo = 0, pageSize = 10 } = config.params
+
+    if (mockOrders.length === 0) {
+      await generateMockOrders()
+    }
+
+    // 过滤订单状态
+    let filteredOrders = mockOrders
+    if (status !== 'all') {
+      filteredOrders = mockOrders.filter(order => order.status === status)
+    }
+
+    // 分页
+    const page = getPage2({ pageNo, pageSize })
+    const paginatedOrders = filteredOrders.slice(page.offset, page.limit)
+
+    return [
+      200,
+      {
+        data: {
+          total: filteredOrders.length,
+          list: paginatedOrders
+        },
+        code: 200,
+        msg: ''
+      }
+    ]
+  })
+
+  // 取消订单
+  mock.onPost(/order\/.*\/cancel/).reply(async (config) => {
+    const orderId = config.url?.match(/\/order\/(.*)\/cancel/)?.[1]
+
+    if (orderId) {
+      const orderIndex = mockOrders.findIndex(order => order.orderId === orderId)
+      if (orderIndex !== -1) {
+        mockOrders[orderIndex].status = 'cancelled'
+        return [200, { code: 200, msg: '取消订单成功' }]
+      }
+    }
+
+    return [200, { code: 500, msg: '取消订单失败' }]
+  })
+
+  // 确认收货
+  mock.onPost(/order\/.*\/confirm/).reply(async (config) => {
+    const orderId = config.url?.match(/\/order\/(.*)\/confirm/)?.[1]
+
+    if (orderId) {
+      const orderIndex = mockOrders.findIndex(order => order.orderId === orderId)
+      if (orderIndex !== -1) {
+        mockOrders[orderIndex].status = 'completed'
+        return [200, { code: 200, msg: '确认收货成功' }]
+      }
+    }
+
+    return [200, { code: 500, msg: '确认收货失败' }]
+  })
+
+  // 删除订单
+  mock.onPost(/order\/.*\/delete/).reply(async (config) => {
+    const orderId = config.url?.match(/\/order\/(.*)\/delete/)?.[1]
+
+    if (orderId) {
+      const orderIndex = mockOrders.findIndex(order => order.orderId === orderId)
+      if (orderIndex !== -1) {
+        mockOrders.splice(orderIndex, 1)
+        return [200, { code: 200, msg: '删除订单成功' }]
+      }
+    }
+
+    return [200, { code: 500, msg: '删除订单失败' }]
+  })
+
+  // 获取物流信息
+  mock.onGet(/order\/.*\/logistics/).reply(async (config) => {
+    // 模拟物流信息
+    const logisticsInfo = {
+      logisticsCompany: '中通快递',
+      logisticsNumber: 'ZT' + Date.now(),
+      logisticsStatus: '运输中',
+      updateTime: new Date().toLocaleString('zh-CN'),
+      logisticsTraces: [
+        {
+          time: '2024-01-15 10:30:00',
+          description: '快递已揽收',
+          location: '北京市'
+        },
+        {
+          time: '2024-01-15 15:45:00',
+          description: '快递已发出',
+          location: '北京市'
+        },
+        {
+          time: '2024-01-16 08:20:00',
+          description: '快递已到达目的地城市',
+          location: '上海市'
+        },
+        {
+          time: '2024-01-16 14:10:00',
+          description: '快递正在派送中',
+          location: '上海市'
+        }
+      ]
+    }
+
+    return [200, { data: logisticsInfo, code: 200, msg: '' }]
+  })
+
   setTimeout(fetchData, 1000)
 }

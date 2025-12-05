@@ -242,7 +242,7 @@
       <SlideItem style="width: 70vw; overflow: auto">
         <transition name="fade1">
           <div class="ul" v-if="!isMoreFunction">
-            <div class="li" @click="_no">
+            <div class="li" @click="$nav('/me/order')">
               <img src="../../assets/img/icon/newicon/left_menu/shopping.png" alt="" />
               <span>我的订单</span>
             </div>
