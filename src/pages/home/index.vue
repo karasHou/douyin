@@ -11,6 +11,20 @@
         </div>
         <div class="card">
           <div class="header">
+            <div class="left">通知消息</div>
+            <div class="right">
+              <Icon icon="icon-park-outline:right" />
+            </div>
+          </div>
+          <div class="content">
+            <div class="item" @click="nav('/message/notifications')">
+              <Icon icon="tabler:bell" style="font-size: 28rem; color: #ff6b6b;" />
+              <span>查看所有消息</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="header">
             <div class="left">常用小程序</div>
             <div class="right">
               <span>全部</span>

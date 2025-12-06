@@ -147,6 +147,10 @@ const routes: RouteRecordRaw[] = [
     path: '/message/notice-setting',
     component: () => import('@/pages/message/notice/NoticeSetting.vue')
   },
+  {
+    path: '/message/notifications',
+    component: () => import('@/pages/message/notifications/Notifications.vue')
+  },
 
   {
     path: '/message/chat',
