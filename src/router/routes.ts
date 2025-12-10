@@ -92,6 +92,14 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/me/rightMenu/Setting.vue')
   },
   {
+    path: '/me/right-menu/customer-service',
+    component: () => import('@/pages/me/rightMenu/CustomerService.vue')
+  },
+  {
+    path: '/me/security-center',
+    component: () => import('@/pages/me/rightMenu/SecurityCenter.vue')
+  },
+  {
     path: '/me/collect/music-collect',
     component: () => import('@/pages/me/collect/MusicCollect.vue')
   },

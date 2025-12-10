@@ -283,9 +283,9 @@
               <img src="../../assets/img/icon/newicon/left_menu/umbrella.png" alt="" />
               <span>未成年保护工具</span>
             </div>
-            <div class="li" @click="_no">
+            <div class="li" @click="$nav('/me/right-menu/customer-service')">
               <img src="../../assets/img/icon/newicon/left_menu/headset.png" alt="" />
-              <span>我的客服</span>
+              <span>抖音客服中心</span>
             </div>
             <div class="li" @click="$nav('/me/right-menu/setting')">
               <img src="../../assets/img/icon/newicon/left_menu/setting-one.png" alt="" />
